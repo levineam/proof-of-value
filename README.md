@@ -1,5 +1,20 @@
 This repo is intended as a proof of concept for a blockchain application tentatively titled "Swarm" powered by a social consensus algorithm tentatively titled "proof-of-value." 
 
+## Proof of Value on Open Social (current design)
+
+POV is intended to be a decentralized reputation system built on a multi-token, non-transferable ("soulbound") smart contract.
+
+People earn POV when others upvote their posts on [Open Social](https://github.com/therexdev/Open-Social-Protocol).
+Each final POV backs one upvote at a time and gives the author 1 POV with the voter's address on it. An upvote can be
+taken back until it's final, seven to eight days later, and once it is, the voter's ability to give regenerates.
+Anyone can flag an account in public, which only changes the totals that the person who flags sees.
+
+The two Koinos contracts for this, their rules and their tests are in
+[contracts/koinos/pov](contracts/koinos/pov/README.md). They aren't on any network yet.
+
+Everything below, the [whitepaper](WHITEPAPER.md), the [roadmap](ROADMAP.md) and the other documents describe an
+earlier design, in which votes counted by stake and decided who got new SWARM tokens.
+
 ## Proof-of-Value
 
 Blockchain consensus algorithms are technical infrastructure: they secure a ledger and meter its resources by charging for transactions. That model suits a financial system well and explains why, more than a decade in, DeFi remains the dominant use case for blockchains. I believe the missing piece may be a **social consensus algorithm**: a decentralized way to leverage the wisdom of the crowd to value an arbitrary piece of information and distribute cryptocurrency according to that valuation. Because it runs on ordinary judgments rather than paid operators, it has to be free to use, require no expertise, and impose no barriers to entry — which is why a chain that charges for every transaction is not ideal.

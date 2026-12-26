@@ -1,5 +1,7 @@
 # Koinos contract workspaces
 
+[`pov/`](pov/README.md) has the two contracts of the current Proof of Value design, with their tests. They use the tools that `spike/` pins. `identity/`, `token/` and `test-vectors/` are plans for an earlier design.
+
 `spike/` is an isolated feasibility gate, not the PoV protocol contract. It uses the maintained Koinos AssemblyScript CLI at upstream commit `6c0a7cb18533a02e442998de0d4575e263077b34` (reported version `1.0.3`) and pins `@koinos/sdk-as` to `1.4.0`.
 
 The root project uses npm workspaces only for `apps/*` and `packages/*`. Koinos remains separate because the maintained scaffold invokes Yarn v1 internally.

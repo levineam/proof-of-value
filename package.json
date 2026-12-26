@@ -20,7 +20,9 @@
     "verify:foundation": "node scripts/verify-foundation.mjs",
     "contracts:build": "COREPACK_ENABLE_PROJECT_SPEC=0 corepack yarn --cwd contracts/koinos/spike build:release",
     "contracts:test": "COREPACK_ENABLE_PROJECT_SPEC=0 corepack yarn --cwd contracts/koinos/spike test",
-    "contracts:probe": "COREPACK_ENABLE_PROJECT_SPEC=0 corepack yarn --cwd contracts/koinos/spike probe"
+    "contracts:probe": "COREPACK_ENABLE_PROJECT_SPEC=0 corepack yarn --cwd contracts/koinos/spike probe",
+    "pov:build": "ln -sfn ../spike/node_modules contracts/koinos/pov/node_modules && node contracts/koinos/pov/build.mjs",
+    "pov:test": "npm run pov:build && node --test contracts/koinos/pov/test/*.test.mjs"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "15.5.20",

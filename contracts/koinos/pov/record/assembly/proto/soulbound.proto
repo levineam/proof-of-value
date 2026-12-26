@@ -1,0 +1,173 @@
+syntax = "proto3";
+// Who gave whom how much POV. What one person gives is a token of its own here, and its id is
+// that person's address. None of it can ever move to someone else, which others call soulbound.
+package soulbound;
+
+import "koinos/options.proto";
+
+// ---- What it keeps ----
+
+// The supply, what one person was given, and what they were given by one other person are all kept
+// in this shape: what is final, and what is still waiting for a moment of its own. Nothing has to
+// happen when that moment comes. From then on, that part is final for whoever asks.
+//
+// Amounts are in hundredths of a POV, so that small ones add up. Only the supply is in whole POV.
+message tally {
+  uint64 amount = 1;
+  // The first to become final comes first, and there is one for each moment.
+  repeated pending_amount pending = 2;
+}
+message pending_amount {
+  // In milliseconds.
+  uint64 final_at = 1;
+  uint64 amount = 2;
+}
+// Kept for the giver, so that what they gave can be listed. The amount is only kept once.
+message gave_mark { bool gave = 1; }
+
+// ---- What it says when something changes ----
+
+// All that `owner` has of this token now. The last one for a token and an owner is enough: they have
+// `amount`, and each part that is waiting once its moment has passed.
+message amount_event {
+  bytes token_id = 1 [(koinos.btype) = ADDRESS];
+  bytes owner = 2 [(koinos.btype) = ADDRESS];
+  uint64 amount = 3;
+  repeated pending_amount pending = 4;
+}
+
+// ---- Only for the voting contract ----
+
+// @description Give someone an amount that becomes final later, or withdraw one that isn't final yet
+// @read-only false
+message give_arguments {
+  bytes giver = 1 [(koinos.btype) = ADDRESS];
+  bytes receiver = 2 [(koinos.btype) = ADDRESS];
+  // Either can be left out. What was given keeps its moment: it can be withdrawn, and given again
+  // for a later one, but not moved.
+  pending_amount gives = 3;
+  pending_amount withdraws = 4;
+}
+message give_result {}
+
+// ---- What a wallet asks any Koinos token (KCS-4) ----
+
+// @description The name of the token
+// @read-only true
+message name_arguments {}
+message name_result { string value = 1; }
+
+// @description Its symbol
+// @read-only true
+message symbol_arguments {}
+message symbol_result { string value = 1; }
+
+// @description Always 0: POV is whole numbers only
+// @read-only true
+message decimals_arguments {}
+message decimals_result { uint32 value = 1; }
+
+// @description Name, symbol and decimals in one answer
+// @read-only true
+message get_info_arguments {}
+message get_info_result {
+  string name = 1;
+  string symbol = 2;
+  uint32 decimals = 3;
+}
+
+// @description All the POV there is
+// @read-only true
+message total_supply_arguments {}
+message total_supply_result { uint64 value = 1; }
+
+// @description The POV that someone holds
+// @read-only true
+message balance_of_arguments { bytes owner = 1 [(koinos.btype) = ADDRESS]; }
+message balance_of_result { uint64 value = 1; }
+
+// @description Always refused: POV cannot be transferred
+// @read-only false
+message transfer_arguments {
+  bytes from = 1 [(koinos.btype) = ADDRESS];
+  bytes to = 2 [(koinos.btype) = ADDRESS];
+  uint64 value = 3;
+  optional string memo = 4;
+}
+message transfer_result {}
+
+// @description Always refused: there is nothing that someone else could be allowed to move
+// @read-only false
+message approve_arguments {
+  bytes owner = 1 [(koinos.btype) = ADDRESS];
+  bytes spender = 2 [(koinos.btype) = ADDRESS];
+  uint64 value = 3;
+  optional string memo = 4;
+}
+message approve_result {}
+
+// ---- Who gave what ----
+
+// Every answer below says how many `decimals` its amounts have, which is always 2: an `amount` of
+// 150 is 1.50 POV. What is `pending` isn't in it yet.
+
+// @description What one person gave another
+// @read-only true
+message get_amount_arguments {
+  bytes owner = 1 [(koinos.btype) = ADDRESS];
+  bytes token_id = 2 [(koinos.btype) = ADDRESS];
+}
+message get_amount_result {
+  uint64 amount = 1;
+  repeated pending_amount pending = 2;
+  uint32 decimals = 3;
+}
+
+// @description Who gave someone POV, and how much each. In pages, by address
+// @read-only true
+message get_amounts_by_owner_arguments {
+  bytes owner = 1 [(koinos.btype) = ADDRESS];
+  // The last one of the page before. Leave it out to begin.
+  bytes start = 2 [(koinos.btype) = ADDRESS];
+  // 1 to 50. A page with fewer is the last one.
+  int32 limit = 3;
+  bool descending = 4;
+}
+message token_amount {
+  bytes token_id = 1 [(koinos.btype) = ADDRESS];
+  uint64 amount = 2;
+  // All that isn't final yet, together. `get_amount` has the moments.
+  uint64 pending = 3;
+}
+message get_amounts_by_owner_result {
+  repeated token_amount values = 1;
+  uint32 decimals = 2;
+}
+
+// @description Who someone gave POV to, and how much each. In pages, by address
+// @read-only true
+message get_amounts_by_token_arguments {
+  bytes token_id = 1 [(koinos.btype) = ADDRESS];
+  bytes start = 2 [(koinos.btype) = ADDRESS];
+  int32 limit = 3;
+  bool descending = 4;
+}
+message owner_amount {
+  bytes owner = 1 [(koinos.btype) = ADDRESS];
+  uint64 amount = 2;
+  uint64 pending = 3;
+}
+message get_amounts_by_token_result {
+  repeated owner_amount values = 1;
+  uint32 decimals = 2;
+}
+
+// @description All that someone was given
+// @read-only true
+message get_totals_arguments { bytes owner = 1 [(koinos.btype) = ADDRESS]; }
+message get_totals_result {
+  // What is final, in hundredths of a POV. `balance_of` gives it in whole POV.
+  uint64 given = 1;
+  repeated pending_amount pending = 2;
+  uint32 decimals = 3;
+}
