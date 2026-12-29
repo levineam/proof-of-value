@@ -1,0 +1,185 @@
+syntax = "proto3";
+
+package pov;
+
+import "koinos/options.proto";
+
+// All times are in milliseconds.
+
+// ---- What it keeps ----
+
+message config {
+  // When voting began, and how long a day lasts.
+  uint64 starts_at = 1;
+  uint64 day = 2;
+  // On how many days a vote can be taken back. This is fixed in the code. It's here so that a new
+  // version of it can tell that everything was counted with this. It gets a new field number whenever
+  // the votes are kept in another shape, so that those from before are refused.
+  uint64 open = 7;
+}
+// How many of an account's upvotes become final at the same moment.
+message open_votes {
+  uint64 final_at = 1;
+  uint64 votes = 2;
+}
+// What is known about whoever votes.
+message voter_state {
+  // The key of this account was stolen, and since when. It can't change anything until this is 0 again.
+  uint64 stopped_since = 2;
+  // Their upvotes that aren't final yet, the next ones first. Those that have become final are dropped
+  // whenever this is read. So there are at most eight moments here, and never more upvotes than POV they
+  // have earned. What they cast as a founder is free and isn't counted.
+  repeated open_votes open = 3;
+}
+// One account's vote on one post. Its key says whose it is and which post it's on.
+message ballot {
+  uint64 at = 1;
+  // A founder cast it, so it uses none of the votes that come with the POV they have earned.
+  bool free = 2;
+}
+// That one account flagged another. Its key says who and whom.
+message flag_mark { bool flagged = 1; }
+
+// ---- What it says when something changes ----
+
+// `pov.voted`: a vote, or that it was taken back. The last event for a voter, an author and a post is
+// that account's vote on that post.
+message vote {
+  bytes voter = 1 [(koinos.btype) = ADDRESS];
+  bytes author = 2 [(koinos.btype) = ADDRESS];
+  bytes post_id = 3;
+  // When this happened, and when the vote becomes final: seven full days later, at the end of a day. That
+  // is 0 if it was taken back.
+  uint64 at = 4;
+  uint64 final_at = 5;
+  bool taken_back = 6;
+}
+// `pov.flagged`: a flag, or that it was taken back. The last event for a flagger and an account counts.
+message flag {
+  bytes flagger = 1 [(koinos.btype) = ADDRESS];
+  bytes account = 2 [(koinos.btype) = ADDRESS];
+  bool taken_back = 3;
+}
+// `pov.account_stopped`: this account can't change anything any more, and what it voted since then can
+// be taken back. A later one corrects the time, and 0 lets it vote again.
+message account_stopped_event {
+  bytes account = 1 [(koinos.btype) = ADDRESS];
+  uint64 since = 2;
+}
+
+// ---- What people do ----
+
+// @description Start voting. Once only, with the contract's own key
+// @read-only false
+message initialize_arguments {
+  // How long a day lasts.
+  uint64 day = 1;
+  // Leave out to start now.
+  uint64 starts_at = 2;
+}
+message initialize_result {}
+
+// @description Upvote a post, which gives its author one POV, or take that back
+// @read-only false
+message vote_arguments {
+  bytes voter = 1 [(koinos.btype) = ADDRESS];
+  // Who wrote the post.
+  bytes author = 2 [(koinos.btype) = ADDRESS];
+  bytes post_id = 3;
+  // The version the voter read. Taking a vote back doesn't need it.
+  bytes version = 4;
+  // The device that signs, if the account's own key doesn't (capability: support). With version 2 of
+  // Open Social nobody can use one.
+  bytes device = 5 [(koinos.btype) = ADDRESS];
+  bool take_back = 6;
+}
+message vote_result {}
+
+// @description Flag an account whose voting you disagree with, in public, or take that back
+// @read-only false
+message flag_arguments {
+  bytes flagger = 1 [(koinos.btype) = ADDRESS];
+  bytes account = 2 [(koinos.btype) = ADDRESS];
+  // As for a vote.
+  bytes device = 3 [(koinos.btype) = ADDRESS];
+  bool take_back = 4;
+}
+message flag_result {}
+
+// ---- Only if a key was stolen ----
+
+// @description Stop an account whose key was stolen, or let it vote again. Two of the upgrade keys sign it
+// @read-only false
+message stop_account_arguments {
+  bytes account = 1 [(koinos.btype) = ADDRESS];
+  // Since when the key can't be trusted. To correct it, send this again. 0 lets the account vote again.
+  uint64 since = 2;
+}
+message stop_account_result {}
+
+// @description Take back votes that a stolen key cast. Anyone can send it
+// @read-only false
+message take_back_stolen_arguments {
+  // The author, the voter and the post of each vote, one after the other. Votes that weren't stolen are
+  // left alone, and so is what is final.
+  repeated bytes votes = 1;
+}
+message take_back_stolen_result {}
+
+// ---- What anyone can ask ----
+
+// @description When voting began, and when a vote that is cast now becomes final
+// @read-only true
+message get_calendar_arguments {}
+message get_calendar_result {
+  uint64 starts_at = 1;
+  uint64 day = 2;
+  uint64 now = 3;
+  // 0 until voting begins.
+  uint64 final_at = 4;
+}
+
+// @description How much POV an account has earned, and which of its votes are in use until when
+// @read-only true
+message get_voter_arguments { bytes account = 1 [(koinos.btype) = ADDRESS]; }
+message get_voter_result {
+  // Each of these gives it one vote at a time.
+  uint64 earned = 1;
+  // A founder's votes are free, so for them none of this matters.
+  bool founder = 3;
+  // Its key was stolen, and since when. As long as this isn't 0, it can't vote and can't take anything back.
+  uint64 stopped_since = 4;
+  // Its upvotes that aren't final yet, the next ones first. Each uses one vote until then. The others are
+  // ready.
+  repeated open_votes open = 5;
+}
+
+// @description One account's vote on one post
+// @read-only true
+message get_vote_arguments {
+  bytes voter = 1 [(koinos.btype) = ADDRESS];
+  bytes author = 2 [(koinos.btype) = ADDRESS];
+  bytes post_id = 3;
+}
+// Empty if there is none. It can be taken back until it's final.
+message get_vote_result { vote value = 1; }
+
+// @description Whom an account has flagged. In pages, by address
+// @read-only true
+message get_flagged_arguments {
+  bytes account = 1 [(koinos.btype) = ADDRESS];
+  // The last one of the page before. Leave it out to begin.
+  bytes start = 2 [(koinos.btype) = ADDRESS];
+  // 1 to 50. A page with fewer is the last one.
+  int32 limit = 3;
+}
+message get_flagged_result { repeated bytes accounts = 1 [(koinos.btype) = ADDRESS]; }
+
+// @description Who has flagged an account. In pages, by address
+// @read-only true
+message get_flagged_by_arguments {
+  bytes account = 1 [(koinos.btype) = ADDRESS];
+  bytes start = 2 [(koinos.btype) = ADDRESS];
+  int32 limit = 3;
+}
+message get_flagged_by_result { repeated bytes accounts = 1 [(koinos.btype) = ADDRESS]; }

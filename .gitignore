@@ -14,5 +14,7 @@ contracts/koinos/spike/assembly/proto/*.ts
 contracts/koinos/spike/assembly/index.ts
 contracts/koinos/spike/assembly/*.boilerplate.ts
 contracts/koinos/spike/node_modules/
+contracts/koinos/pov/build/
+contracts/koinos/pov/node_modules
 .gstack/
 docs/whitepaper-v04-restructure-plan.md

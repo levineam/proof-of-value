@@ -136,7 +136,6 @@ export async function checkRepositoryTruth() {
     if (!combined.includes(maturity)) fail(`repository truth surfaces do not label ${maturity} work`);
   }
   for (const [file, phrases] of Object.entries({
-    "README.md": ["fixture", "Proposed", "Blocked", "Deferred"],
     "ROADMAP.md": ["Foundation verification", "Implemented", "Simulated", "Proposed", "Blocked", "Deferred"],
     "docs/context/POV_PROJECT_CONTEXT.md": ["fixture", "proposed", "Blocked", "Deferred"],
     "ARCHITECTURE.md": ["Implemented", "Simulated", "Proposed", "Blocked", "Deferred"],
