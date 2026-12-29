@@ -1,6 +1,6 @@
 # Proof of Value (POV)
 
-POV is a decentralized reputation system that is open and accessible to all. It is intended to be part of the [Open Social Protocol](https://github.com/therexdev/Open-Social-Protocol) which is a decentralized social protocol built on AT Protocol and the Koinos blockchain. It leverages a multi-token, non-transferable ("soulbound") smart contract.
+POV is a decentralized reputation system that is free, open and accessible to all. It is intended to be part of the [Open Social Protocol](https://github.com/therexdev/Open-Social-Protocol) which is a decentralized social protocol built on AT Protocol and the Koinos blockchain. It leverages a multi-token, non-transferable ("soulbound") smart contract.
 
 - **Multi-token** because every account has the ability to distribute POV tokens that are identified with that account.
 - **Non-transferable, or soulbound,** because recipients of POV cannot transfer (and therefore cannot sell) the tokens they receive. Instead, POV entitles the holder to distribute more POV.
@@ -24,7 +24,7 @@ The POV smart contract allows accounts to "flag" other accounts. The recommended
 
 ## v1
 
-This is just a v1. It is two Koinos smart contracts. One keeps the record of who gave whom how much POV. The other has the rules for voting and flagging. Both are built and have been tested on a computer, with a stand-in for Open Social's contracts, but they aren't on any public network yet. For now, any two of three upgrade keys can replace the contracts or stop an account whose key was stolen.
+This is just a v1. It is two Koinos smart contracts. One keeps the record of who gave whom how much POV. The other has the rules for voting and flagging. Both are built and have been tested on a computer, with a stand-in for Open Social's contracts, but they aren't on any public network yet. For now, two upgrade keys can replace the contracts or stop an account whose key was stolen.
 
 The contracts, the exact rules, the known limits and how to run the tests are in [contracts/koinos/pov](contracts/koinos/pov/README.md).
 
